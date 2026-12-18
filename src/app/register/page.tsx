@@ -179,31 +179,33 @@ export default function RegisterPage() {
     }
 
     setLoading(true);
-    try {
-      const { error } = await authClient.signUp.email({
-        name: name.trim(),
-        email: email.trim(),
-        password,
-        image: avatarUrl.trim() || undefined,
-        bloodGroup,
-        district,
-        upazila,
-      });
 
-      if (error) {
-        setErrorMessage(error.message || "Registration failed. Please try again.");
-        setLoading(false);
-        return;
-      }
+try {
+  const { error } = await authClient.signUp.email({
+    name: name.trim(),
+    email: email.trim(),
+    password,
+    image: avatarUrl.trim() || undefined,
+    bloodGroup,
+    district,
+    upazila,
+  });
 
-      setSuccessMessage("Account created successfully! Redirecting...");
-      router.push("/");
-      router.refresh();
-    } catch {
-      setErrorMessage("An error occurred during registration. Please try again.");
-      setLoading(false);
-    }
-  };
+  if (error) {
+    setErrorMessage(error.message || "Registration failed. Please try again.");
+    setLoading(false);
+    return;
+  }
+
+  setSuccessMessage("Account created successfully! Redirecting...");
+  router.push("/");
+  router.refresh();
+} catch (error) {
+  console.error("Registration Error:", error);
+  setErrorMessage("An error occurred during registration. Please try again.");
+  setLoading(false);
+}
+};
 
   return (
     <div className="min-h-screen flex flex-col bg-light-surface-container-low text-light-on-background">
