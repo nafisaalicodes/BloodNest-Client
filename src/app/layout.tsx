@@ -7,6 +7,7 @@ import {
   Rubik,
 } from "next/font/google";
 import "./globals.css";
+import BloodDonationChatbot from "@/components/chatbot/BloodDonationChatbot";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -50,6 +51,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="min-h-full flex flex-col bg-light-background text-light-on-background font-body selection:bg-light-primary-container selection:text-light-on-primary-container">
         {children}
+        <BloodDonationChatbot />
       </body>
     </html>
   );
