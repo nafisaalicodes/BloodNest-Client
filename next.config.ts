@@ -5,6 +5,12 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   reactCompiler: true,
 
+  experimental: {
+    instantInsights: {
+      validationLevel: "manual-warning",
+    },
+  },
+
   images: {
     remotePatterns: [
       {

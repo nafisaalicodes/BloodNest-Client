@@ -4,7 +4,6 @@ import { useEffect, useMemo, useState, type FormEvent } from "react";
 import Link from "next/link";
 import {
   AlertCircle,
-  Check,
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
@@ -844,65 +843,38 @@ function MyDonationRequestsContent({
                         </td>
 
                         {/* Actions */}
-                        <td className="py-4 px-5 align-middle">
-                          <div className="flex flex-wrap items-center justify-end gap-2">
-                            {req.donationStatus === "inprogress" && (
-                              <>
-                                <button
-                                  type="button"
-                                  disabled={isUpdatingStatus}
-                                  onClick={() =>
-                                    handleStatusUpdate(req._id, "done")
-                                  }
-                                  className="inline-flex items-center gap-1 rounded-full bg-success text-on-success px-3 py-1.5 font-label text-[12px] font-semibold shadow-xs hover:opacity-90 transition-opacity cursor-pointer disabled:opacity-50"
-                                >
-                                  <Check className="w-3.5 h-3.5" />
-                                  <span>Done</span>
-                                </button>
-                                <button
-                                  type="button"
-                                  disabled={isUpdatingStatus}
-                                  onClick={() =>
-                                    handleStatusUpdate(req._id, "canceled")
-                                  }
-                                  className="inline-flex items-center gap-1 rounded-full bg-light-primary text-light-on-primary px-3 py-1.5 font-label text-[12px] font-semibold shadow-xs hover:bg-light-secondary transition-colors cursor-pointer disabled:opacity-50"
-                                >
-                                  <X className="w-3.5 h-3.5" />
-                                  <span>Cancel</span>
-                                </button>
-                              </>
-                            )}
+                       <td className="py-4 px-5 align-middle">
+  <div className="flex flex-wrap items-center justify-end gap-2">
+    <Link
+      href={`/donation-requests/${req._id}`}
+      title="View Details"
+      className="inline-flex items-center gap-1 rounded-full border border-light-outline-variant bg-light-surface px-3 py-1.5 font-label text-[12px] font-semibold text-light-on-surface hover:border-light-primary/40 hover:text-light-primary transition-colors"
+    >
+      <Eye className="w-3.5 h-3.5" />
+      <span>View</span>
+    </Link>
 
-                            <Link
-                              href={`/donation-requests/${req._id}`}
-                              title="View Details"
-                              className="inline-flex items-center gap-1 rounded-full border border-light-outline-variant bg-light-surface px-3 py-1.5 font-label text-[12px] font-semibold text-light-on-surface hover:border-light-primary/40 hover:text-light-primary transition-colors"
-                            >
-                              <Eye className="w-3.5 h-3.5" />
-                              <span>View</span>
-                            </Link>
+    <button
+      type="button"
+      onClick={() => openEditModal(req)}
+      title="Edit Request"
+      className="inline-flex items-center gap-1 rounded-full border border-light-outline-variant bg-light-surface px-3 py-1.5 font-label text-[12px] font-semibold text-light-on-surface hover:border-light-primary/40 hover:text-light-primary transition-colors cursor-pointer"
+    >
+      <Edit3 className="w-3.5 h-3.5" />
+      <span>Edit</span>
+    </button>
 
-                            <button
-                              type="button"
-                              onClick={() => openEditModal(req)}
-                              title="Edit Request"
-                              className="inline-flex items-center gap-1 rounded-full border border-light-outline-variant bg-light-surface px-3 py-1.5 font-label text-[12px] font-semibold text-light-on-surface hover:border-light-primary/40 hover:text-light-primary transition-colors cursor-pointer"
-                            >
-                              <Edit3 className="w-3.5 h-3.5" />
-                              <span>Edit</span>
-                            </button>
-
-                            <button
-                              type="button"
-                              onClick={() => setDeletingRequest(req)}
-                              title="Delete Request"
-                              className="inline-flex items-center gap-1 rounded-full border border-light-primary/30 bg-light-primary-container/50 px-3 py-1.5 font-label text-[12px] font-semibold text-light-primary hover:bg-light-primary hover:text-light-on-primary transition-colors cursor-pointer"
-                            >
-                              <Trash2 className="w-3.5 h-3.5" />
-                              <span>Delete</span>
-                            </button>
-                          </div>
-                        </td>
+    <button
+      type="button"
+      onClick={() => setDeletingRequest(req)}
+      title="Delete Request"
+      className="inline-flex items-center gap-1 rounded-full border border-light-primary/30 bg-light-primary-container/50 px-3 py-1.5 font-label text-[12px] font-semibold text-light-primary hover:bg-light-primary hover:text-light-on-primary transition-colors cursor-pointer"
+    >
+      <Trash2 className="w-3.5 h-3.5" />
+      <span>Delete</span>
+    </button>
+  </div>
+</td>
                       </tr>
                     );
                   })}

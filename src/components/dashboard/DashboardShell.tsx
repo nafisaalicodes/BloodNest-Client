@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
+  ClipboardList,
   Droplet,
   HeartHandshake,
   Home,
@@ -15,7 +16,9 @@ import {
   Menu,
   PlusCircle,
   Search,
+  ShieldCheck,
   User,
+  Users,
   Wallet,
   X,
 } from "lucide-react";
@@ -85,9 +88,17 @@ function getInitials(name?: string | null, email?: string | null): string {
   return source.slice(0, 2).toUpperCase();
 }
 
-function getPageTitle(pathname: string): string {
-  if (pathname === "/dashboard") return "Donor Dashboard";
+function getPageTitle(pathname: string, role?: string | null): string {
+  if (pathname === "/dashboard") {
+    if (role === "admin") return "Admin Dashboard";
+    if (role === "volunteer") return "Volunteer Dashboard";
+    return "Donor Dashboard";
+  }
   if (pathname.startsWith("/dashboard/profile")) return "My Profile";
+  if (pathname.startsWith("/dashboard/all-users")) return "All Users";
+  if (pathname.startsWith("/dashboard/all-blood-donation-request")) {
+    return "All Blood Donation Requests";
+  }
   if (pathname.startsWith("/dashboard/my-donation-requests")) {
     return "My Donation Requests";
   }
@@ -295,6 +306,45 @@ export default function DashboardShell({ children }: { children: ReactNode }) {
           })}
         </nav>
 
+        {/* Admin & Volunteer Management Links */}
+        {(user.role === "admin" || user.role === "volunteer") && (
+          <nav
+            className="space-y-1.5 pt-2 border-t border-light-outline-variant"
+            aria-label="Management navigation"
+          >
+            <p className="px-3 font-label text-[11px] font-semibold uppercase tracking-wider text-light-primary flex items-center gap-1.5">
+              <ShieldCheck className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>{user.role === "admin" ? "Admin Controls" : "Volunteer Controls"}</span>
+            </p>
+            {user.role === "admin" && (
+              <Link
+                href="/dashboard/all-users"
+                onClick={() => setSidebarOpen(false)}
+                className={`flex items-center gap-3 rounded-xl px-3.5 py-2.5 font-label text-[14px] font-semibold transition-all ${
+                  pathname.startsWith("/dashboard/all-users")
+                    ? "bg-light-primary text-light-on-primary shadow-sm"
+                    : "text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-primary"
+                }`}
+              >
+                <Users className="w-4.5 h-4.5 shrink-0" aria-hidden="true" />
+                <span className="truncate">All Users</span>
+              </Link>
+            )}
+            <Link
+              href="/dashboard/all-blood-donation-request"
+              onClick={() => setSidebarOpen(false)}
+              className={`flex items-center gap-3 rounded-xl px-3.5 py-2.5 font-label text-[14px] font-semibold transition-all ${
+                pathname.startsWith("/dashboard/all-blood-donation-request")
+                  ? "bg-light-primary text-light-on-primary shadow-sm"
+                  : "text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-primary"
+              }`}
+            >
+              <ClipboardList className="w-4.5 h-4.5 shrink-0" aria-hidden="true" />
+              <span className="truncate">All Donation Requests</span>
+            </Link>
+          </nav>
+        )}
+
         {/* Quick Platform Links */}
         <nav className="space-y-1.5 pt-2 border-t border-light-outline-variant" aria-label="Platform navigation">
           <p className="px-3 font-label text-[11px] font-semibold uppercase tracking-wider text-light-on-surface-variant">
@@ -372,7 +422,7 @@ export default function DashboardShell({ children }: { children: ReactNode }) {
                 BloodNest Portal
               </p>
               <h2 className="font-headline text-[16px] sm:text-[18px] font-bold text-light-on-surface truncate">
-                {getPageTitle(pathname)}
+                {getPageTitle(pathname, user.role)}
               </h2>
             </div>
           </div>
