@@ -787,13 +787,7 @@ function ProfileForm({
                 </p>
               )}
 
-              <Link
-                href="/"
-                className="inline-flex items-center justify-center gap-2 rounded-full bg-light-surface border border-light-primary text-light-primary px-6 py-3 font-label text-[14px] font-semibold hover:bg-light-surface-container-low transition-colors"
-              >
-                <Home className="w-4 h-4" aria-hidden="true" />
-                <span>Go to Home</span>
-              </Link>
+              
             </div>
           </form>
         </section>
