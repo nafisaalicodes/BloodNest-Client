@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState, type FormEvent } from "react";
 import Link from "next/link";
 import {
   AlertCircle,
+  Check,
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
@@ -468,13 +469,19 @@ function AllDonationRequestsContent({ userRole }: { userRole: string }) {
           </p>
         </div>
 
-        <Link
-          href="/dashboard/create-donation-request"
-          className="self-start lg:self-auto inline-flex items-center justify-center gap-2 rounded-full bg-light-primary text-light-on-primary px-6 py-2.5 font-label text-[14px] font-semibold shadow-sm hover:bg-light-secondary hover:-translate-y-0.5 transition-[transform,background-color] duration-150"
-        >
-          <PlusCircle className="w-4 h-4" aria-hidden="true" />
-          <span>Create Request</span>
-        </Link>
+        {isAdmin ? (
+          <Link
+            href="/dashboard/create-donation-request"
+            className="self-start lg:self-auto inline-flex items-center justify-center gap-2 rounded-full bg-light-primary text-light-on-primary px-6 py-2.5 font-label text-[14px] font-semibold shadow-sm hover:bg-light-secondary hover:-translate-y-0.5 transition-[transform,background-color] duration-150"
+          >
+            <PlusCircle className="w-4 h-4" aria-hidden="true" />
+            <span>Create Request</span>
+          </Link>
+        ) : (
+          <span className="self-start lg:self-auto inline-flex items-center gap-1.5 rounded-full bg-warning-container text-on-warning-container px-4 py-2 font-label text-[12px] font-semibold">
+            <span>Volunteer Permission: View &amp; Status Update Only</span>
+          </span>
+        )}
       </div>
 
       {/* Summary Cards */}
@@ -797,19 +804,50 @@ function AllDonationRequestsContent({ userRole }: { userRole: string }) {
                         {/* Actions */}
                         <td className="py-4 px-5 align-middle">
                           <div className="flex flex-wrap items-center justify-end gap-2">
-                            
+                            {req.donationStatus === "inprogress" && (
+                              <>
+                                <button
+                                  type="button"
+                                  disabled={isUpdatingStatus}
+                                  onClick={() =>
+                                    handleStatusUpdate(req._id, "done")
+                                  }
+                                  className="inline-flex items-center gap-1 rounded-full bg-success text-on-success px-3 py-1.5 font-label text-[12px] font-semibold shadow-xs hover:opacity-90 transition-opacity cursor-pointer disabled:opacity-50"
+                                >
+                                  <Check className="w-3.5 h-3.5" />
+                                  <span>Done</span>
+                                </button>
+                                <button
+                                  type="button"
+                                  disabled={isUpdatingStatus}
+                                  onClick={() =>
+                                    handleStatusUpdate(req._id, "canceled")
+                                  }
+                                  className="inline-flex items-center gap-1 rounded-full bg-light-primary text-light-on-primary px-3 py-1.5 font-label text-[12px] font-semibold shadow-xs hover:bg-light-secondary transition-colors cursor-pointer disabled:opacity-50"
+                                >
+                                  <X className="w-3.5 h-3.5" />
+                                  <span>Cancel</span>
+                                </button>
+                              </>
+                            )}
 
-                            <Link
-                              href={`/donation-requests/${req._id}`}
-                              title="View Details"
-                              className="inline-flex items-center gap-1 rounded-full border border-light-outline-variant bg-light-surface px-3 py-1.5 font-label text-[12px] font-semibold text-light-on-surface hover:border-light-primary/40 hover:text-light-primary transition-colors"
-                            >
-                              <Eye className="w-3.5 h-3.5" />
-                              <span>View</span>
-                            </Link>
+                            {!isAdmin && req.donationStatus !== "inprogress" && (
+                              <span className="font-label text-[11px] font-semibold text-light-outline">
+                                Status update only
+                              </span>
+                            )}
 
                             {isAdmin && (
                               <>
+                                <Link
+                                  href={`/donation-requests/${req._id}`}
+                                  title="View Details"
+                                  className="inline-flex items-center gap-1 rounded-full border border-light-outline-variant bg-light-surface px-3 py-1.5 font-label text-[12px] font-semibold text-light-on-surface hover:border-light-primary/40 hover:text-light-primary transition-colors"
+                                >
+                                  <Eye className="w-3.5 h-3.5" />
+                                  <span>View</span>
+                                </Link>
+
                                 <button
                                   type="button"
                                   onClick={() => openEditModal(req)}
