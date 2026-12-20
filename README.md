@@ -1,36 +1,171 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# 🩸 BloodNest – Every Drop Builds Hope
 
-## Getting Started
+## 📌 Project Name
+**BloodNest**
 
-First, run the development server:
+## 🌐 Live Website
+https://blood-nest-client-nafisa-ali.vercel.app
+
+## 📖 Project Purpose
+
+BloodNest is an online blood donation platform designed to connect blood donors with people who urgently need blood. The platform makes it easier to find suitable donors based on blood group and location.
+
+Our goal is to create a community where donors, volunteers, and administrators work together to save lives through blood donation.
+
+## ✨ Key Features
+
+### 👤 Authentication & User Management
+- User registration and login.
+- Secure authentication using Better Auth.
+- Role based access control (Donor, Volunteer, Admin).
+- User profile management.
+- Blocked user restrictions.
+
+### 🩸 Blood Donation
+- Create blood donation requests.
+- View available blood donation requests.
+- Search donors by blood group.
+- Filter donors by district and upazila.
+- View donation request details.
+- Update and manage donation requests.
+- Track donation status (Pending, In Progress, Done, Canceled).
+
+### 📊 Dashboard
+- Separate dashboard functionality for different user roles.
+- Donor dashboard.
+- Volunteer dashboard.
+- Admin dashboard.
+- Manage donation requests and user activities.
+
+### 💰 Funding
+- Funding management system.
+- View funding information.
+- Payment gateway integration (planned/in progress).
+
+### 🔐 Security
+- JWT based authentication and authorization.
+- Role based route protection.
+- Backend API protection.
+- MongoDB database integration.
+
+## 🛠️ Technologies Used
+
+### Frontend
+- Next.js
+- React
+- TypeScript
+- Tailwind CSS
+- Shadcn UI
+- Better Auth Client
+
+### Backend
+- Node.js
+- Express.js
+- MongoDB
+- Mongoose
+- Better Auth
+- JSON Web Token (JWT)
+- JOSE
+- CORS
+- dotenv
+
+## 📦 NPM Packages Used
+
+### Frontend Packages
+
+| Package | Purpose |
+|---|---|
+| next | React framework |
+| react | UI development |
+| react-dom | React DOM rendering |
+| typescript | Type safety |
+| tailwindcss | Styling |
+| better-auth | Authentication |
+| lucide-react | Icons |
+| clsx | Conditional CSS classes |
+| tailwind-merge | Merge Tailwind classes |
+| class-variance-authority | Component variants |
+
+### Backend Packages
+
+| Package | Purpose |
+|---|---|
+| express | Backend API development |
+| mongoose | MongoDB object modeling |
+| mongodb | MongoDB native driver |
+| better-auth | Authentication |
+| @better-auth/mongo-adapter | MongoDB adapter for Better Auth |
+| better-auth/plugins | JWT authentication plugin |
+| jsonwebtoken | JWT handling |
+| jose | JWT verification |
+| cors | Cross-origin resource sharing |
+| dotenv | Environment variables |
+| nodemon | Development server auto-restart |
+
+## 🚀 Installation & Setup
+
+### 1. Clone the Repository
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+git clone https://github.com/nafisaalicodes/BloodNest-Client.git
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### 2. Frontend Setup
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+cd client
+npm install
+npm run dev
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Frontend runs at:
 
-## Learn More
+```text
+http://localhost:3000
+```
 
-To learn more about Next.js, take a look at the following resources:
+Create a `.env.local` file inside the client folder:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```env
+NEXT_PUBLIC_API_URL=http://localhost:5000
+NEXT_PUBLIC_BETTER_AUTH_URL=http://localhost:5000
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+### 3. Backend Setup
 
-## Deploy on Vercel
+```bash
+cd server
+npm install
+npm run dev
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Backend runs at:
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```text
+http://localhost:5000
+```
+
+Create a `.env` file inside the server folder:
+
+```env
+MONGODB_URI=your_mongodb_connection_string
+BETTER_AUTH_SECRET=your_better_auth_secret
+BETTER_AUTH_URL=http://localhost:5000
+ADMIN_API_KEY=your_admin_api_key
+```
+
+**Note:** Never upload `.env` or `.env.local` files containing secret credentials to GitHub.
+
+## 👥 User Roles
+
+| Role | Permissions |
+|---|---|
+| Donor | Search donors, create and manage own donation requests, update profile |
+| Volunteer | Manage donation requests and update donation status |
+| Admin | Manage users, donation requests, roles, and platform activities |
+
+## 🎯 Project Goal
+
+BloodNest aims to make blood donation faster, easier, and more accessible by connecting donors and recipients through a simple and user friendly platform.
+
+**Every Drop Builds Hope. ❤️**
