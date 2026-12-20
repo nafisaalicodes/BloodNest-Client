@@ -419,7 +419,11 @@ export default function DashboardShell({ children }: { children: ReactNode }) {
 
             <div className="min-w-0">
               <p className="font-label text-[11px] font-semibold uppercase tracking-wider text-light-on-surface-variant hidden sm:block">
-                BloodNest Portal
+                {user.role === "admin"
+                  ? "BloodNest Admin Governance"
+                  : user.role === "volunteer"
+                    ? "BloodNest Volunteer Dispatch"
+                    : "BloodNest Donor Portal"}
               </p>
               <h2 className="font-headline text-[16px] sm:text-[18px] font-bold text-light-on-surface truncate">
                 {getPageTitle(pathname, user.role)}
