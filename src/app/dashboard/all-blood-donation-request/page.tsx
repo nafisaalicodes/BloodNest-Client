@@ -804,32 +804,7 @@ function AllDonationRequestsContent({ userRole }: { userRole: string }) {
                         {/* Actions */}
                         <td className="py-4 px-5 align-middle">
                           <div className="flex flex-wrap items-center justify-end gap-2">
-                            {req.donationStatus === "inprogress" && (
-                              <>
-                                <button
-                                  type="button"
-                                  disabled={isUpdatingStatus}
-                                  onClick={() =>
-                                    handleStatusUpdate(req._id, "done")
-                                  }
-                                  className="inline-flex items-center gap-1 rounded-full bg-success text-on-success px-3 py-1.5 font-label text-[12px] font-semibold shadow-xs hover:opacity-90 transition-opacity cursor-pointer disabled:opacity-50"
-                                >
-                                  <Check className="w-3.5 h-3.5" />
-                                  <span>Done</span>
-                                </button>
-                                <button
-                                  type="button"
-                                  disabled={isUpdatingStatus}
-                                  onClick={() =>
-                                    handleStatusUpdate(req._id, "canceled")
-                                  }
-                                  className="inline-flex items-center gap-1 rounded-full bg-light-primary text-light-on-primary px-3 py-1.5 font-label text-[12px] font-semibold shadow-xs hover:bg-light-secondary transition-colors cursor-pointer disabled:opacity-50"
-                                >
-                                  <X className="w-3.5 h-3.5" />
-                                  <span>Cancel</span>
-                                </button>
-                              </>
-                            )}
+                           
 
                             {!isAdmin && req.donationStatus !== "inprogress" && (
                               <span className="font-label text-[11px] font-semibold text-light-outline">
