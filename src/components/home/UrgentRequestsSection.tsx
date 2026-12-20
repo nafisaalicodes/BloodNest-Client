@@ -15,48 +15,7 @@ interface DonationRequestItem {
   donationStatus: "pending" | "inprogress" | "done" | "canceled";
 }
 
-const FALLBACK_REQUESTS: DonationRequestItem[] = [
-  {
-    _id: "sample-1",
-    recipientName: "Rafiqul Islam",
-    hospitalName: "Dhaka Medical College",
-    bloodGroup: "O+",
-    recipientDistrict: "Dhaka",
-    recipientUpazila: "Shahbagh",
-    donationDate: "2026-12-18",
-    donationStatus: "pending",
-  },
-  {
-    _id: "sample-2",
-    recipientName: "Farhana Yasmin",
-    hospitalName: "Chattogram Medical Hospital",
-    bloodGroup: "A-",
-    recipientDistrict: "Chattogram",
-    recipientUpazila: "Panchlaish",
-    donationDate: "2026-12-19",
-    donationStatus: "inprogress",
-  },
-  {
-    _id: "sample-3",
-    recipientName: "Tanvir Ahmed",
-    hospitalName: "Sylhet MAG Osmani Medical",
-    bloodGroup: "B+",
-    recipientDistrict: "Sylhet",
-    recipientUpazila: "Sadar",
-    donationDate: "2026-12-20",
-    donationStatus: "pending",
-  },
-  {
-    _id: "sample-4",
-    recipientName: "Nusrat Jahan",
-    hospitalName: "Square Hospital",
-    bloodGroup: "AB+",
-    recipientDistrict: "Dhaka",
-    recipientUpazila: "Dhanmondi",
-    donationDate: "2026-12-21",
-    donationStatus: "inprogress",
-  },
-];
+const FALLBACK_REQUESTS: DonationRequestItem[] = [ ];
 
 function formatDate(dateString: string): string {
   const date = new Date(dateString);
@@ -89,17 +48,17 @@ export default function UrgentRequestsSection() {
           const active = json.data
             .filter(
               (item: DonationRequestItem) =>
-                item.donationStatus === "pending" ||
-                item.donationStatus === "inprogress"
+                item.donationStatus === "pending" 
             )
             .slice(0, 4);
+            setRequests(active);
 
           if (active.length > 0) {
             setRequests(active);
           }
         }
       } catch {
-        // Keep curated fallback requests when backend is offline or unreachable
+        
       }
     }
 
