@@ -2,7 +2,9 @@ import Link from "next/link";
 
 export default function CtaBanner() {
   return (
-    <section className="relative bg-gradient-to-r from-brand-red to-light-secondary text-light-on-primary py-16 lg:py-20 overflow-hidden">
+    <section
+      className="relative bg-gradient-to-r from-brand-red to-light-secondary text-light-on-primary py-16 lg:py-20 overflow-hidden"
+    >
       {/* Subtle Heart & Blood-Drop Background Pattern */}
       <div
         className="absolute inset-0 opacity-10 pointer-events-none"

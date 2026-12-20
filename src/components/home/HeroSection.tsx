@@ -22,7 +22,7 @@ export default function HeroSection() {
           <div className="lg:col-span-6 flex flex-col items-start gap-6">
             <span className="inline-flex items-center gap-2 rounded-full bg-light-surface-container-low border border-light-primary-container px-4 py-1.5 font-label text-[13px] leading-[18px] font-semibold tracking-[0.1px] text-light-primary">
               <Heart className="w-4 h-4 text-light-primary" aria-hidden="true" />
-              <span>Be Someone&apos;s Lifeline ❤️</span>
+              <span>Be Someone&#39;s Lifeline ❤️</span>
             </span>
 
             <h1 className="font-display text-[34px] leading-[42px] sm:text-[44px] sm:leading-[52px] lg:text-[56px] lg:leading-[64px] font-extrabold tracking-[-0.6px] lg:tracking-[-1.2px] text-light-on-surface text-balance">

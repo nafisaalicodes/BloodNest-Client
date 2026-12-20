@@ -48,6 +48,16 @@ Our goal is to create a community where donors, volunteers, and administrators w
 - Backend API protection.
 - MongoDB database integration.
 
+### 🎨 Animations & UI Effects
+- Smooth entrance animations using Framer Motion.
+- Reusable animation variants for consistent UI effects.
+- Scroll triggered animations using `whileInView` and viewport settings.
+- Smooth fade in and slide up effects.
+- Animated Hero, Statistics, Featured, CTA, and Footer sections.
+- Subtle hover and transition effects using Tailwind CSS.
+- Accessibility support with `prefers-reduced-motion`.
+- Fully responsive animations for mobile, tablet, and desktop.
+
 ## 🛠️ Technologies Used
 
 ### Frontend
@@ -82,9 +92,7 @@ Our goal is to create a community where donors, volunteers, and administrators w
 | tailwindcss | Styling |
 | better-auth | Authentication |
 | lucide-react | Icons |
-| clsx | Conditional CSS classes |
-| tailwind-merge | Merge Tailwind classes |
-| class-variance-authority | Component variants |
+|framer-motion |Smooth animations, scroll effects, and interactive UI transitions|
 
 ### Backend Packages
 
