@@ -4,7 +4,6 @@ import { useEffect, useMemo, useState, type FormEvent } from "react";
 import Link from "next/link";
 import {
   AlertCircle,
-  Check,
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
@@ -692,6 +691,9 @@ function AllDonationRequestsContent({ userRole }: { userRole: string }) {
                       Requester
                     </th>
                     <th className="py-3.5 px-5 font-label text-[12px] font-semibold uppercase tracking-wide text-light-on-surface-variant">
+                      Donor Info
+                    </th>
+                    <th className="py-3.5 px-5 font-label text-[12px] font-semibold uppercase tracking-wide text-light-on-surface-variant">
                       Location
                     </th>
                     <th className="py-3.5 px-5 font-label text-[12px] font-semibold uppercase tracking-wide text-light-on-surface-variant">
@@ -735,6 +737,25 @@ function AllDonationRequestsContent({ userRole }: { userRole: string }) {
                           <div className="font-body text-[12px] text-light-on-surface-variant">
                             {req.requesterEmail}
                           </div>
+                        </td>
+
+                        {/* Donor Info */}
+                        <td className="py-4 px-5 align-middle">
+                          {req.donorInformation?.donorName ||
+                          req.donorInformation?.donorEmail ? (
+                            <div>
+                              <p className="font-headline text-[12px] font-semibold text-light-on-surface">
+                                {req.donorInformation.donorName || "Donor"}
+                              </p>
+                              <p className="font-body text-[11px] text-light-on-surface-variant">
+                                {req.donorInformation.donorEmail}
+                              </p>
+                            </div>
+                          ) : (
+                            <span className="font-body text-[12px] text-light-outline">
+                              —
+                            </span>
+                          )}
                         </td>
 
                         {/* Location */}
@@ -804,11 +825,16 @@ function AllDonationRequestsContent({ userRole }: { userRole: string }) {
                         {/* Actions */}
                         <td className="py-4 px-5 align-middle">
                           <div className="flex flex-wrap items-center justify-end gap-2">
-                           
-
+                            
                             {!isAdmin && req.donationStatus !== "inprogress" && (
                               <span className="font-label text-[11px] font-semibold text-light-outline">
                                 Status update only
+                              </span>
+                            )}
+
+                            {!isAdmin && req.donationStatus === "inprogress" && (
+                              <span className="font-label text-[11px] font-semibold text-light-on-surface">
+                                In progress
                               </span>
                             )}
 

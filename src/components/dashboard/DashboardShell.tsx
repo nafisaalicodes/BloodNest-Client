@@ -160,37 +160,8 @@ export default function DashboardShell({ children }: { children: ReactNode }) {
   }
 
   if (!session || !user) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-light-surface-container-low px-4 py-16 text-light-on-background">
-        <div className="max-w-md w-full rounded-2xl border border-light-outline-variant bg-light-surface-container-lowest p-8 text-center shadow-xl">
-          <div className="w-14 h-14 rounded-2xl bg-light-primary-container text-light-primary flex items-center justify-center mx-auto mb-4">
-            <Lock className="w-7 h-7" aria-hidden="true" />
-          </div>
-          <h1 className="font-headline text-[24px] font-bold text-light-on-surface">
-            Dashboard Access Required
-          </h1>
-          <p className="mt-2 font-body text-[15px] leading-[23px] text-light-on-surface-variant">
-            Please login to your BloodNest account to open your dashboard,
-            manage your profile, and track donation requests.
-          </p>
-          <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
-            <Link
-              href="/login"
-              className="inline-flex items-center justify-center rounded-full bg-light-primary text-light-on-primary px-6 py-2.5 font-label text-[15px] font-semibold shadow-sm hover:bg-light-secondary transition-colors"
-            >
-              Login
-            </Link>
-            <Link
-              href="/"
-              className="inline-flex items-center justify-center gap-2 rounded-full bg-light-surface border border-light-outline-variant text-light-on-surface px-6 py-2.5 font-label text-[15px] font-semibold hover:bg-light-surface-container-low transition-colors"
-            >
-              <Home className="w-4 h-4" aria-hidden="true" />
-              <span>Go to Home</span>
-            </Link>
-          </div>
-        </div>
-      </div>
-    );
+    router.replace("/login");
+    return null;
   }
 
   const isNavActive = (item: NavItem) => {

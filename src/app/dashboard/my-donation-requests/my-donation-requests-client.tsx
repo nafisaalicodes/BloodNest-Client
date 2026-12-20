@@ -816,9 +816,15 @@ function MyDonationRequestsContent({
                               className="rounded-lg border border-light-outline-variant bg-light-surface px-2 py-1 font-label text-[12px] text-light-on-surface focus:border-light-primary focus:outline-none disabled:opacity-50"
                             >
                               <option value="pending">pending</option>
-                              <option value="inprogress">inprogress</option>
-                              <option value="done">done</option>
-                              <option value="canceled">canceled</option>
+                              {req.donationStatus !== "inprogress" && (
+                                <option value="inprogress">inprogress</option>
+                              )}
+                              {req.donationStatus === "inprogress" && (
+                                <>
+                                  <option value="done">done</option>
+                                  <option value="canceled">canceled</option>
+                                </>
+                              )}
                             </select>
                           </div>
                         </td>

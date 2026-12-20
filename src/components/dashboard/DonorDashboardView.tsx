@@ -18,9 +18,11 @@ import {
   MapPin,
   PlusCircle,
   Search,
+  Trash2,
   UserCheck,
   X,
 } from "lucide-react";
+import { authFetch } from "@/lib/auth-fetch";
 
 type DonationStatus = "pending" | "inprogress" | "done" | "canceled";
 
@@ -106,6 +108,9 @@ export default function DonorDashboardView({
   const [errorMessage, setErrorMessage] = useState("");
   const [toastMessage, setToastMessage] = useState("");
   const [updatingId, setUpdatingId] = useState<string | null>(null);
+  const [deletingRequest, setDeletingRequest] =
+    useState<DonationRequestItem | null>(null);
+  const [deleting, setDeleting] = useState(false);
 
   const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
 
@@ -160,12 +165,11 @@ export default function DonorDashboardView({
     setToastMessage("");
 
     try {
-      const response = await fetch(
+      const response = await authFetch(
         `${apiUrl}/api/donation-requests/${id}/status`,
         {
           method: "PATCH",
           headers: { "Content-Type": "application/json" },
-          credentials: "include",
           body: JSON.stringify({ donationStatus: newStatus }),
         }
       );
@@ -186,6 +190,37 @@ export default function DonorDashboardView({
       );
     } finally {
       setUpdatingId(null);
+    }
+  };
+
+  const handleConfirmDelete = async () => {
+    if (!deletingRequest) return;
+    setDeleting(true);
+    setErrorMessage("");
+    setToastMessage("");
+
+    try {
+      const response = await authFetch(
+        `${apiUrl}/api/donation-requests/${deletingRequest._id}`,
+        { method: "DELETE" }
+      );
+      const result = await response.json();
+      if (!response.ok || !result?.success) {
+        throw new Error(result?.message || "Failed to delete request.");
+      }
+
+      setRequests((prev) =>
+        prev.filter((item) => item._id !== deletingRequest._id)
+      );
+      setDeletingRequest(null);
+      setToastMessage("Donation request deleted successfully.");
+    } catch (err) {
+      setErrorMessage(
+        err instanceof Error ? err.message : "Could not delete request."
+      );
+      setDeletingRequest(null);
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -404,213 +439,215 @@ export default function DonorDashboardView({
         </div>
       )}
 
-      {/* Row 2: Recent 3 Requests Table (8 cols) + Personal Charts Stack (4 cols) */}
+      {/* Row 2: Recent 3 Requests Table (hidden when user has 0 requests) + Personal Charts */}
       <section className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
-        {/* Recent 3 Donation Requests Table */}
-        <article className="xl:col-span-8 rounded-2xl border border-light-outline-variant bg-light-surface-container-lowest shadow-sm overflow-hidden">
-          <div className="p-6 border-b border-light-outline-variant flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div>
-              <h2 className="font-headline text-[20px] font-bold text-light-on-surface">
-                Recent 3 Donation Requests
-              </h2>
-              <p className="font-body text-[14px] text-light-on-surface-variant">
-                Your latest requests and active donor responses
-              </p>
-            </div>
-
-            <Link
-              href="/dashboard/my-donation-requests"
-              className="self-start sm:self-auto inline-flex items-center gap-2 rounded-full bg-light-primary text-light-on-primary px-5 py-2.5 font-label text-[13.5px] font-semibold shadow-sm hover:bg-light-secondary transition-colors"
-            >
-              <span>View My All Requests</span>
-              <ArrowRight className="w-4 h-4" aria-hidden="true" />
-            </Link>
-          </div>
-
-          {loading ? (
-            <div className="p-6 space-y-3 animate-pulse">
-              {Array.from({ length: 3 }).map((_, i) => (
-                <div
-                  key={i}
-                  className="h-14 rounded-xl bg-light-surface-container-low"
-                />
-              ))}
-            </div>
-          ) : recentThree.length === 0 ? (
-            <div className="p-10 text-center max-w-md mx-auto">
-              <div className="w-12 h-12 rounded-xl bg-light-primary-container text-light-primary flex items-center justify-center mx-auto mb-3">
-                <Droplet className="w-6 h-6" aria-hidden="true" />
+        {(loading || recentThree.length > 0) && (
+          <article className="xl:col-span-8 rounded-2xl border border-light-outline-variant bg-light-surface-container-lowest shadow-sm overflow-hidden">
+            <div className="p-6 border-b border-light-outline-variant flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <h2 className="font-headline text-[20px] font-bold text-light-on-surface">
+                  Recent 3 Donation Requests
+                </h2>
+                <p className="font-body text-[14px] text-light-on-surface-variant">
+                  Your latest requests and active donor responses
+                </p>
               </div>
-              <h3 className="font-headline text-[18px] font-bold text-light-on-surface">
-                No Donation Requests Yet
-              </h3>
-              <p className="mt-1.5 font-body text-[14px] text-light-on-surface-variant">
-                Create your first blood donation request whenever someone needs
-                urgent help.
-              </p>
-              <Link
-                href="/dashboard/create-donation-request"
-                className="mt-5 inline-flex items-center gap-2 rounded-full bg-light-primary text-light-on-primary px-6 py-2.5 font-label text-[14px] font-semibold hover:bg-light-secondary transition-colors"
-              >
-                <PlusCircle className="w-4 h-4" aria-hidden="true" />
-                <span>Create Donation Request</span>
-              </Link>
             </div>
-          ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-left border-collapse">
-                <thead>
-                  <tr className="border-b border-light-outline-variant bg-light-surface-container-low">
-                    <th className="py-3.5 px-4 font-label text-[12px] font-semibold uppercase tracking-wide text-light-on-surface-variant">
-                      Recipient
-                    </th>
-                    <th className="py-3.5 px-4 font-label text-[12px] font-semibold uppercase tracking-wide text-light-on-surface-variant">
-                      Location
-                    </th>
-                    <th className="py-3.5 px-4 font-label text-[12px] font-semibold uppercase tracking-wide text-light-on-surface-variant">
-                      Date &amp; Time
-                    </th>
-                    <th className="py-3.5 px-4 font-label text-[12px] font-semibold uppercase tracking-wide text-light-on-surface-variant">
-                      Group
-                    </th>
-                    <th className="py-3.5 px-4 font-label text-[12px] font-semibold uppercase tracking-wide text-light-on-surface-variant">
-                      Status
-                    </th>
-                    <th className="py-3.5 px-4 font-label text-[12px] font-semibold uppercase tracking-wide text-light-on-surface-variant">
-                      Donor Info
-                    </th>
-                    <th className="py-3.5 px-4 font-label text-[12px] font-semibold uppercase tracking-wide text-light-on-surface-variant text-right">
-                      Actions
-                    </th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-light-outline-variant">
-                  {recentThree.map((req) => {
-                    const isUpdating = updatingId === req._id;
-                    return (
-                      <tr
-                        key={req._id}
-                        className="hover:bg-light-surface-container-low/50 transition-colors"
-                      >
-                        <td className="py-4 px-4 align-middle">
-                          <div className="font-headline text-[14.5px] font-bold text-light-on-surface">
-                            {req.recipientName}
-                          </div>
-                          <div className="font-body text-[12.5px] text-light-on-surface-variant">
-                            {req.hospitalName}
-                          </div>
-                        </td>
 
-                        <td className="py-4 px-4 align-middle">
-                          <div className="font-body text-[13.5px] text-light-on-surface">
-                            {req.recipientDistrict}
-                          </div>
-                          <div className="font-body text-[12px] text-light-on-surface-variant">
-                            {req.recipientUpazila}
-                          </div>
-                        </td>
-
-                        <td className="py-4 px-4 align-middle">
-                          <div className="font-body text-[13.5px] text-light-on-surface tabular-nums">
-                            {formatDate(req.donationDate)}
-                          </div>
-                          <div className="flex items-center gap-1 font-body text-[12px] text-light-on-surface-variant tabular-nums mt-0.5">
-                            <Clock className="w-3 h-3 text-light-primary shrink-0" />
-                            <span>{formatTime(req.donationTime)}</span>
-                          </div>
-                        </td>
-
-                        <td className="py-4 px-4 align-middle">
-                          <span className="inline-flex items-center justify-center rounded-full bg-light-primary-container text-light-on-primary-container px-2.5 py-1 font-mono text-[12.5px] font-bold">
-                            {req.bloodGroup}
-                          </span>
-                        </td>
-
-                        <td className="py-4 px-4 align-middle">
-                          <span
-                            className={`inline-flex items-center rounded-full px-2.5 py-1 font-label text-[11.5px] font-semibold ${getStatusBadgeClass(
-                              req.donationStatus
-                            )}`}
-                          >
-                            {getStatusLabel(req.donationStatus)}
-                          </span>
-                        </td>
-
-                        <td className="py-4 px-4 align-middle">
-                          {req.donorInformation?.donorName ||
-                          req.donorInformation?.donorEmail ? (
-                            <div>
-                              <p className="font-headline text-[12.5px] font-semibold text-light-on-surface">
-                                {req.donorInformation.donorName || "Donor"}
-                              </p>
-                              <p className="font-body text-[11.5px] text-light-on-surface-variant">
-                                {req.donorInformation.donorEmail}
-                              </p>
+            {loading ? (
+              <div className="p-6 space-y-3 animate-pulse">
+                {Array.from({ length: 3 }).map((_, i) => (
+                  <div
+                    key={i}
+                    className="h-14 rounded-xl bg-light-surface-container-low"
+                  />
+                ))}
+              </div>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full text-left border-collapse">
+                  <thead>
+                    <tr className="border-b border-light-outline-variant bg-light-surface-container-low">
+                      <th className="py-3.5 px-4 font-label text-[12px] font-semibold uppercase tracking-wide text-light-on-surface-variant">
+                        Recipient
+                      </th>
+                      <th className="py-3.5 px-4 font-label text-[12px] font-semibold uppercase tracking-wide text-light-on-surface-variant">
+                        Location
+                      </th>
+                      <th className="py-3.5 px-4 font-label text-[12px] font-semibold uppercase tracking-wide text-light-on-surface-variant">
+                        Date &amp; Time
+                      </th>
+                      <th className="py-3.5 px-4 font-label text-[12px] font-semibold uppercase tracking-wide text-light-on-surface-variant">
+                        Group
+                      </th>
+                      <th className="py-3.5 px-4 font-label text-[12px] font-semibold uppercase tracking-wide text-light-on-surface-variant">
+                        Status
+                      </th>
+                      <th className="py-3.5 px-4 font-label text-[12px] font-semibold uppercase tracking-wide text-light-on-surface-variant">
+                        Donor Info
+                      </th>
+                      <th className="py-3.5 px-4 font-label text-[12px] font-semibold uppercase tracking-wide text-light-on-surface-variant text-right">
+                        Actions
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-light-outline-variant">
+                    {recentThree.map((req) => {
+                      const isUpdating = updatingId === req._id;
+                      return (
+                        <tr
+                          key={req._id}
+                          className="hover:bg-light-surface-container-low/50 transition-colors"
+                        >
+                          <td className="py-4 px-4 align-middle">
+                            <div className="font-headline text-[14.5px] font-bold text-light-on-surface">
+                              {req.recipientName}
                             </div>
-                          ) : (
-                            <span className="font-body text-[13px] text-light-outline">
-                              —
+                            <div className="font-body text-[12.5px] text-light-on-surface-variant">
+                              {req.hospitalName}
+                            </div>
+                          </td>
+
+                          <td className="py-4 px-4 align-middle">
+                            <div className="font-body text-[13.5px] text-light-on-surface">
+                              {req.recipientDistrict}
+                            </div>
+                            <div className="font-body text-[12px] text-light-on-surface-variant">
+                              {req.recipientUpazila}
+                            </div>
+                          </td>
+
+                          <td className="py-4 px-4 align-middle">
+                            <div className="font-body text-[13.5px] text-light-on-surface tabular-nums">
+                              {formatDate(req.donationDate)}
+                            </div>
+                            <div className="flex items-center gap-1 font-body text-[12px] text-light-on-surface-variant tabular-nums mt-0.5">
+                              <Clock className="w-3 h-3 text-light-primary shrink-0" />
+                              <span>{formatTime(req.donationTime)}</span>
+                            </div>
+                          </td>
+
+                          <td className="py-4 px-4 align-middle">
+                            <span className="inline-flex items-center justify-center rounded-full bg-light-primary-container text-light-on-primary-container px-2.5 py-1 font-mono text-[12.5px] font-bold">
+                              {req.bloodGroup}
                             </span>
-                          )}
-                        </td>
+                          </td>
 
-                        <td className="py-4 px-4 align-middle">
-                          <div className="flex flex-wrap items-center justify-end gap-1.5">
-                            {req.donationStatus === "inprogress" && (
-                              <>
-                                <button
-                                  type="button"
-                                  disabled={isUpdating}
-                                  onClick={() =>
-                                    handleStatusUpdate(req._id, "done")
-                                  }
-                                  className="inline-flex items-center gap-1 rounded-full bg-success text-on-success px-2.5 py-1 font-label text-[11.5px] font-semibold cursor-pointer hover:opacity-90 disabled:opacity-50"
-                                >
-                                  <Check className="w-3 h-3" />
-                                  <span>Done</span>
-                                </button>
-                                <button
-                                  type="button"
-                                  disabled={isUpdating}
-                                  onClick={() =>
-                                    handleStatusUpdate(req._id, "canceled")
-                                  }
-                                  className="inline-flex items-center gap-1 rounded-full bg-light-primary text-light-on-primary px-2.5 py-1 font-label text-[11.5px] font-semibold cursor-pointer hover:bg-light-secondary disabled:opacity-50"
-                                >
-                                  <X className="w-3 h-3" />
-                                  <span>Cancel</span>
-                                </button>
-                              </>
+                          <td className="py-4 px-4 align-middle">
+                            <span
+                              className={`inline-flex items-center rounded-full px-2.5 py-1 font-label text-[11.5px] font-semibold ${getStatusBadgeClass(
+                                req.donationStatus
+                              )}`}
+                            >
+                              {getStatusLabel(req.donationStatus)}
+                            </span>
+                          </td>
+
+                          <td className="py-4 px-4 align-middle">
+                            {req.donationStatus === "inprogress" &&
+                            (req.donorInformation?.donorName ||
+                              req.donorInformation?.donorEmail) ? (
+                              <div>
+                                <p className="font-headline text-[12.5px] font-semibold text-light-on-surface">
+                                  {req.donorInformation.donorName || "Donor"}
+                                </p>
+                                <p className="font-body text-[11.5px] text-light-on-surface-variant">
+                                  {req.donorInformation.donorEmail}
+                                </p>
+                              </div>
+                            ) : (
+                              <span className="font-body text-[13px] text-light-outline">
+                                —
+                              </span>
                             )}
+                          </td>
 
-                            <Link
-                              href={`/donation-requests/${req._id}`}
-                              className="inline-flex items-center gap-1 rounded-full border border-light-outline-variant bg-light-surface px-2.5 py-1 font-label text-[11.5px] font-semibold text-light-on-surface hover:border-light-primary/40 hover:text-light-primary transition-colors"
-                            >
-                              <Eye className="w-3 h-3" />
-                              <span>View</span>
-                            </Link>
+                          <td className="py-4 px-4 align-middle">
+                            <div className="flex flex-wrap items-center justify-end gap-1.5">
+                              {req.donationStatus === "inprogress" && (
+                                <>
+                                  <button
+                                    type="button"
+                                    disabled={isUpdating}
+                                    onClick={() =>
+                                      handleStatusUpdate(req._id, "done")
+                                    }
+                                    className="inline-flex items-center gap-1 rounded-full bg-success text-on-success px-2.5 py-1 font-label text-[11.5px] font-semibold cursor-pointer hover:opacity-90 disabled:opacity-50"
+                                  >
+                                    <Check className="w-3 h-3" />
+                                    <span>Done</span>
+                                  </button>
+                                  <button
+                                    type="button"
+                                    disabled={isUpdating}
+                                    onClick={() =>
+                                      handleStatusUpdate(req._id, "canceled")
+                                    }
+                                    className="inline-flex items-center gap-1 rounded-full bg-light-primary text-light-on-primary px-2.5 py-1 font-label text-[11.5px] font-semibold cursor-pointer hover:bg-light-secondary disabled:opacity-50"
+                                  >
+                                    <X className="w-3 h-3" />
+                                    <span>Cancel</span>
+                                  </button>
+                                </>
+                              )}
 
-                            <Link
-                              href="/dashboard/my-donation-requests"
-                              className="inline-flex items-center gap-1 rounded-full border border-light-outline-variant bg-light-surface px-2.5 py-1 font-label text-[11.5px] font-semibold text-light-on-surface hover:border-light-primary/40 hover:text-light-primary transition-colors"
-                            >
-                              <Edit3 className="w-3 h-3" />
-                              <span>Edit</span>
-                            </Link>
-                          </div>
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </article>
+                              <Link
+                                href={`/donation-requests/${req._id}`}
+                                className="inline-flex items-center gap-1 rounded-full border border-light-outline-variant bg-light-surface px-2.5 py-1 font-label text-[11.5px] font-semibold text-light-on-surface hover:border-light-primary/40 hover:text-light-primary transition-colors"
+                              >
+                                <Eye className="w-3 h-3" />
+                                <span>View</span>
+                              </Link>
+
+                              <Link
+                                href={`/dashboard/edit-donation-request/${req._id}`}
+                                className="inline-flex items-center gap-1 rounded-full border border-light-outline-variant bg-light-surface px-2.5 py-1 font-label text-[11.5px] font-semibold text-light-on-surface hover:border-light-primary/40 hover:text-light-primary transition-colors"
+                              >
+                                <Edit3 className="w-3 h-3" />
+                                <span>Edit</span>
+                              </Link>
+
+                              <button
+                                type="button"
+                                onClick={() => setDeletingRequest(req)}
+                                className="inline-flex items-center gap-1 rounded-full border border-light-primary/30 bg-light-primary-container/50 px-2.5 py-1 font-label text-[11.5px] font-semibold text-light-primary hover:bg-light-primary hover:text-light-on-primary transition-colors cursor-pointer"
+                              >
+                                <Trash2 className="w-3 h-3" />
+                                <span>Delete</span>
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            )}
+
+            {/* View all requests — placed below the recent requests table */}
+            {!loading && recentThree.length > 0 && (
+              <div className="p-5 border-t border-light-outline-variant flex justify-center sm:justify-end">
+                <Link
+                  href="/dashboard/my-donation-requests"
+                  className="inline-flex items-center gap-2 rounded-full bg-light-primary text-light-on-primary px-5 py-2.5 font-label text-[13.5px] font-semibold shadow-sm hover:bg-light-secondary transition-colors"
+                >
+                  <span>View My All Requests</span>
+                  <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                </Link>
+              </div>
+            )}
+          </article>
+        )}
 
         {/* Right Analytics Rail: Blood Group Bars + Quick Activity */}
-        <aside className="xl:col-span-4 space-y-6">
+        <aside
+          className={`${
+            loading || recentThree.length > 0
+              ? "xl:col-span-4"
+              : "xl:col-span-12 grid grid-cols-1 md:grid-cols-2 gap-6"
+          } space-y-6`}
+        >
           <article className="rounded-2xl border border-light-outline-variant bg-light-surface-container-lowest p-6 shadow-sm space-y-4">
             <div className="flex items-center justify-between gap-2">
               <div>
@@ -680,6 +717,58 @@ export default function DonorDashboardView({
           </article>
         </aside>
       </section>
+
+      {/* Delete Confirmation Modal */}
+      {deletingRequest && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-ink-navy/55 backdrop-blur-xs p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="donor-delete-request-title"
+        >
+          <div className="max-w-md w-full rounded-2xl border border-light-outline-variant bg-light-surface-container-lowest p-6 shadow-2xl space-y-5">
+            <div className="flex items-start gap-3">
+              <span className="w-11 h-11 rounded-xl bg-light-primary-container text-light-primary flex items-center justify-center shrink-0">
+                <Trash2 className="w-5 h-5" aria-hidden="true" />
+              </span>
+              <div>
+                <h2
+                  id="donor-delete-request-title"
+                  className="font-headline text-[20px] font-bold text-light-on-surface"
+                >
+                  Delete Donation Request?
+                </h2>
+                <p className="mt-1 font-body text-[14px] text-light-on-surface-variant">
+                  Are you sure you want to delete the blood request for{" "}
+                  <strong className="text-light-on-surface">
+                    {deletingRequest.recipientName}
+                  </strong>{" "}
+                  ({deletingRequest.bloodGroup})? This action cannot be undone.
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-center justify-end gap-3 pt-2">
+              <button
+                type="button"
+                onClick={() => setDeletingRequest(null)}
+                disabled={deleting}
+                className="rounded-full border border-light-outline-variant bg-light-surface px-5 py-2.5 font-label text-[14px] font-semibold text-light-on-surface hover:bg-light-surface-container-low cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={handleConfirmDelete}
+                disabled={deleting}
+                className="rounded-full bg-light-primary text-light-on-primary px-6 py-2.5 font-label text-[14px] font-semibold shadow-sm hover:bg-light-secondary cursor-pointer disabled:opacity-60"
+              >
+                {deleting ? "Deleting..." : "Yes, Delete"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

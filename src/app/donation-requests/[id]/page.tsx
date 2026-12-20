@@ -1,8 +1,8 @@
 "use client";
 
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import {
   AlertCircle,
   ArrowLeft,
@@ -23,6 +23,7 @@ import {
 import Footer from "@/components/home/Footer";
 import Navbar from "@/components/home/Navbar";
 import { authClient } from "@/lib/auth-client";
+import { authFetch } from "@/lib/auth-fetch";
 
 interface DonationRequestDetail {
   _id: string;
@@ -88,8 +89,9 @@ export default function DonationRequestDetailPage() {
 
 function DonationRequestDetailContent() {
   const params = useParams<{ id: string }>();
+  const router = useRouter();
   const requestId = params?.id;
-  const { data: session } = authClient.useSession();
+  const { data: session, isPending } = authClient.useSession();
 
   const [request, setRequest] = useState<DonationRequestDetail | null>(null);
   const [loading, setLoading] = useState(true);
@@ -99,13 +101,19 @@ function DonationRequestDetailContent() {
   const [statusFeedback, setStatusFeedback] = useState("");
 
   useEffect(() => {
-    if (!requestId) return;
+    if (!isPending && !session?.user) {
+      router.replace("/login");
+    }
+  }, [isPending, session, router]);
+
+  useEffect(() => {
+    if (!requestId || isPending || !session?.user) return;
     const controller = new AbortController();
     const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
 
     async function loadRequest() {
       try {
-        const response = await fetch(
+        const response = await authFetch(
           `${apiUrl}/api/donation-requests/${requestId}`,
           { cache: "no-store", signal: controller.signal }
         );
@@ -131,22 +139,29 @@ function DonationRequestDetailContent() {
 
     void loadRequest();
     return () => controller.abort();
-  }, [requestId]);
+  }, [requestId, isPending, session?.user]);
 
-  const handleConfirmDonation = async () => {
-    if (!request) return;
+  const handleConfirmDonation = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (!request || !session?.user) return;
     const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
     setConfirming(true);
     setErrorMessage("");
 
     try {
-      const response = await fetch(
+      const response = await authFetch(
         `${apiUrl}/api/donation-requests/${request._id}/status`,
         {
           method: "PATCH",
           headers: { "Content-Type": "application/json" },
-          credentials: "include",
-          body: JSON.stringify({ donationStatus: "inprogress" }),
+          body: JSON.stringify({
+            donationStatus: "inprogress",
+            donorInformation: {
+              donorId: session.user.id,
+              donorName: session.user.name,
+              donorEmail: session.user.email,
+            },
+          }),
         }
       );
 
@@ -168,6 +183,20 @@ function DonationRequestDetailContent() {
       setConfirming(false);
     }
   };
+
+  if (isPending || !session?.user) {
+    return (
+      <main className="flex-1 py-10 lg:py-14 px-4 sm:px-6 lg:px-8">
+        <div className="max-w-4xl mx-auto rounded-2xl border border-light-outline-variant bg-light-surface-container-lowest p-8 animate-pulse space-y-6">
+          <div className="h-8 w-1/2 rounded bg-light-surface-container" />
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="h-20 rounded-xl bg-light-surface-container-low" />
+            <div className="h-20 rounded-xl bg-light-surface-container-low" />
+          </div>
+        </div>
+      </main>
+    );
+  }
 
   return (
     <>
@@ -487,43 +516,58 @@ function DonationRequestDetailContent() {
               </div>
             </div>
 
-            <div className="space-y-3 rounded-xl bg-light-surface-container-low border border-light-outline-variant p-4">
-              <div>
-                <label className="font-label text-[12px] font-semibold text-light-on-surface-variant">
-                  Donor Name
-                </label>
-                <p className="font-headline text-[15px] font-bold text-light-on-surface">
-                  {session.user.name}
-                </p>
+            <form onSubmit={handleConfirmDonation} className="space-y-4">
+              <div className="space-y-3 rounded-xl bg-light-surface-container-low border border-light-outline-variant p-4">
+                <div>
+                  <label
+                    htmlFor="modal-donor-name"
+                    className="font-label text-[12px] font-semibold text-light-on-surface-variant block mb-1"
+                  >
+                    Donor Name
+                  </label>
+                  <input
+                    id="modal-donor-name"
+                    type="text"
+                    readOnly
+                    value={session.user.name || ""}
+                    className="w-full rounded-xl border border-light-outline-variant bg-light-surface px-3.5 py-2 font-headline text-[14px] font-bold text-light-on-surface cursor-not-allowed"
+                  />
+                </div>
+                <div>
+                  <label
+                    htmlFor="modal-donor-email"
+                    className="font-label text-[12px] font-semibold text-light-on-surface-variant block mb-1"
+                  >
+                    Donor Email
+                  </label>
+                  <input
+                    id="modal-donor-email"
+                    type="email"
+                    readOnly
+                    value={session.user.email || ""}
+                    className="w-full rounded-xl border border-light-outline-variant bg-light-surface px-3.5 py-2 font-body text-[14px] text-light-on-surface-variant cursor-not-allowed"
+                  />
+                </div>
               </div>
-              <div>
-                <label className="font-label text-[12px] font-semibold text-light-on-surface-variant">
-                  Donor Email
-                </label>
-                <p className="font-body text-[14px] text-light-on-surface">
-                  {session.user.email}
-                </p>
-              </div>
-            </div>
 
-            <div className="flex items-center justify-end gap-3">
-              <button
-                type="button"
-                onClick={() => setConfirmModalOpen(false)}
-                disabled={confirming}
-                className="rounded-full border border-light-outline-variant bg-light-surface px-5 py-2.5 font-label text-[14px] font-semibold text-light-on-surface hover:bg-light-surface-container-low cursor-pointer"
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                onClick={handleConfirmDonation}
-                disabled={confirming}
-                className="rounded-full bg-light-primary text-light-on-primary px-6 py-2.5 font-label text-[14px] font-semibold shadow-sm hover:bg-light-secondary cursor-pointer disabled:opacity-60"
-              >
-                {confirming ? "Confirming..." : "Confirm Donation"}
-              </button>
-            </div>
+              <div className="flex items-center justify-end gap-3">
+                <button
+                  type="button"
+                  onClick={() => setConfirmModalOpen(false)}
+                  disabled={confirming}
+                  className="rounded-full border border-light-outline-variant bg-light-surface px-5 py-2.5 font-label text-[14px] font-semibold text-light-on-surface hover:bg-light-surface-container-low cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={confirming}
+                  className="rounded-full bg-light-primary text-light-on-primary px-6 py-2.5 font-label text-[14px] font-semibold shadow-sm hover:bg-light-secondary cursor-pointer disabled:opacity-60"
+                >
+                  {confirming ? "Confirming..." : "Confirm Donation"}
+                </button>
+              </div>
+            </form>
           </div>
         </div>
       )}
